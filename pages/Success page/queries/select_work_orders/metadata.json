@@ -25,7 +25,7 @@
     "dynamicBindingPathList": [],
     "name": "select_work_orders",
     "pageId": "Success page",
-    "runBehaviour": "ON_PAGE_LOAD",
+    "runBehaviour": "MANUAL",
     "userSetOnLoad": false
   }
 }

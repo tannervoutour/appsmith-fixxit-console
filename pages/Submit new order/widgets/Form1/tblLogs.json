@@ -40,7 +40,7 @@
     "metadata",
     "EditActions1"
   ],
-  "columnUpdatedAt": 1763091163907,
+  "columnUpdatedAt": 1763131268670,
   "columnWidthMap": {
     "content": 261
   },
@@ -111,11 +111,7 @@
       "key": "primaryColumns.EditActions1.isDiscardDisabled"
     }
   ],
-  "dynamicTriggerPathList": [
-    {
-      "key": "primaryColumns.EditActions1.onSave"
-    }
-  ],
+  "dynamicTriggerPathList": [],
   "enableClientSideSearch": true,
   "endOfData": false,
   "flexVerticalAlignment": "start",
@@ -171,7 +167,6 @@
       "isVisible": true,
       "label": "Save / Discard",
       "notation": "standard",
-      "onSave": "{{updateLogVerified.run().then(() => {\n  showAlert('Success!', '');\n}).catch(() => {\n  showAlert('Update failed, please try again later.', '');\n});}}",
       "originalId": "EditActions1",
       "saveActionLabel": "Save",
       "saveBorderRadius": "{{tblLogs.processedTableData.map((currentRow, currentIndex) => ( (appsmith.theme.borderRadius.appBorderRadius)))}}",
