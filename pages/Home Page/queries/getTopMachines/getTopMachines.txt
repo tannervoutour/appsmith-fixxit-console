@@ -1,0 +1,11 @@
+SELECT
+  scope AS machine,
+  COUNT(DISTINCT session_id) AS conversations
+FROM public.n8n_chat_histories
+WHERE scope IS NOT NULL
+  AND scope <> ''
+-- optional: only include machine-related scopes if you use other scopes too
+-- AND scope LIKE 'machine:%'
+GROUP BY scope
+ORDER BY conversations DESC
+LIMIT 4;

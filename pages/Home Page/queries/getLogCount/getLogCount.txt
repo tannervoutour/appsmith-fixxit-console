@@ -1,0 +1,3 @@
+SELECT COUNT(*) AS total_logs
+FROM public.documents
+WHERE metadata->>'type' = 'log';

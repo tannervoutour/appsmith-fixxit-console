@@ -1,0 +1,1 @@
+INSERT INTO public.machines ("created_at","name","aliases","upstream","downstream","description") VALUES ('{{(Table2.newRow || {}).created_at}}','{{(Table2.newRow || {}).name}}','{{(Table2.newRow || {}).aliases}}','{{(Table2.newRow || {}).upstream}}','{{(Table2.newRow || {}).downstream}}','{{(Table2.newRow || {}).description}}')

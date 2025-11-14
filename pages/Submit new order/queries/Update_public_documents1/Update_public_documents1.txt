@@ -1,0 +1,1 @@
+UPDATE public.documents SET "content"= '{{tblLogs.updatedRow.content}}', "metadata"= '{{tblLogs.updatedRow.metadata}}', "embedding"= '{{tblLogs.updatedRow.embedding}}' WHERE "id"= {{tblLogs.updatedRow.id}};

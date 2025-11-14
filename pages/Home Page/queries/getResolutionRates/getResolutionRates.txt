@@ -1,0 +1,52 @@
+WITH log_sessions AS (
+  SELECT
+    -- first machine from the JSON-string "machine" array
+    ((d.metadata->>'machine')::jsonb->>0) AS machine,
+    d.metadata->>'sessionId'              AS session_id
+  FROM public.documents AS d
+  WHERE d.metadata->>'type' = 'log'
+),
+
+log_counts AS (
+  SELECT
+    machine,
+    COUNT(DISTINCT session_id) AS resolved_sessions
+  FROM log_sessions
+  WHERE session_id IS NOT NULL
+    AND session_id <> ''
+  GROUP BY machine
+),
+
+conversation_counts AS (
+  SELECT
+    h.scope AS machine,
+    COUNT(DISTINCT h.session_id) AS conversation_count
+  FROM public.n8n_chat_histories AS h
+  WHERE h.scope IS NOT NULL
+    AND h.scope <> ''
+  GROUP BY h.scope
+),
+
+metrics AS (
+  SELECT
+    c.machine,
+    c.conversation_count,
+    COALESCE(l.resolved_sessions, 0) AS resolved_sessions,
+    CASE
+      WHEN c.conversation_count = 0 THEN 0
+      ELSE (COALESCE(l.resolved_sessions, 0)::numeric /
+            c.conversation_count::numeric) * 100
+    END AS resolution_pct_raw
+  FROM conversation_counts AS c
+  LEFT JOIN log_counts AS l
+    ON l.machine = c.machine
+)
+
+SELECT
+  machine,
+  conversation_count,
+  resolved_sessions,
+  -- cap at 100% but keep *all* machines
+  LEAST(ROUND(resolution_pct_raw, 1), 100.0) AS resolution_pct
+FROM metrics
+ORDER BY resolution_pct DESC, conversation_count DESC;

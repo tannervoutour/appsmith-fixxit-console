@@ -1,0 +1,19 @@
+SELECT
+  d.id,
+  d.content,
+  d.metadata,
+
+  -- first machine in the machine-array string
+  ((d.metadata->>'machine')::jsonb->>0)          AS machine,
+
+  -- createdAt as timestamptz
+  (d.metadata->>'createdAt')::timestamptz        AS log_time,
+
+  -- verified flag as boolean (default false if missing)
+  COALESCE((d.metadata->>'verified')::boolean, false) AS verified
+
+FROM public.documents AS d
+WHERE d.metadata->>'type' = 'log'
+ORDER BY
+  machine,
+  log_time DESC;

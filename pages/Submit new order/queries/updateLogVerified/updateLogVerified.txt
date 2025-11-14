@@ -1,0 +1,9 @@
+UPDATE public.documents AS d
+SET metadata = jsonb_set(
+    COALESCE(d.metadata, '{}'::jsonb),
+    '{verified}',
+    to_jsonb({{ tblLogs.triggeredRow.verified }}),
+    true
+)
+WHERE d.id = {{ tblLogs.triggeredRow.id }}
+RETURNING *;

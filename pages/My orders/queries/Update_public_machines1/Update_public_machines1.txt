@@ -1,0 +1,1 @@
+UPDATE public.machines SET "created_at"= '{{Table1.updatedRow.created_at}}', "name"= '{{Table1.updatedRow.name}}', "aliases"= '{{Table1.updatedRow.aliases}}', "upstream"= '{{Table1.updatedRow.upstream}}', "downstream"= '{{Table1.updatedRow.downstream}}', "description"= '{{Table1.updatedRow.description}}' WHERE "id"= {{Table1.updatedRow.id}};

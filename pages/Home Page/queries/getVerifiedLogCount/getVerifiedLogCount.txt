@@ -1,0 +1,4 @@
+SELECT COUNT(*) AS total_verified_logs
+FROM public.documents
+WHERE metadata->>'type' = 'log'
+  AND COALESCE((metadata->>'verified')::boolean, false) = true;

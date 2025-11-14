@@ -1,0 +1,254 @@
+WITH logs AS (
+  SELECT
+    d.id,
+    d.content,
+    d.metadata,
+    COALESCE(d.metadata->>'section', '') AS section,
+    -- unified lowercase text to pattern-match against
+    lower(
+      COALESCE(d.metadata->>'section', '') || ' ' ||
+      COALESCE(d.content, '')
+    ) AS textblob
+  FROM public.documents AS d
+  WHERE lower(d.metadata->>'type') = 'log'
+),
+
+categorized AS (
+  SELECT
+    id,
+    section,
+    content,
+    CASE
+      -- 1) Steam / Pressure / Vacuum
+      WHEN textblob LIKE '%steam%' 
+        OR textblob LIKE '%condensate%'
+        OR textblob LIKE '%pressure%'
+        OR textblob LIKE '%psi%'
+        OR textblob LIKE '%bar%'
+        OR textblob LIKE '%vacuum%'
+        OR textblob LIKE '%vacuum pump%'
+        OR textblob LIKE '%boiler%'
+        OR textblob LIKE '%steam trap%'
+        OR textblob LIKE '%relief valve%'
+        OR textblob LIKE '%safety valve%'
+        OR textblob LIKE '%regulator%'
+      THEN 'Steam / Pressure / Vacuum'
+
+      -- 2) Temperature / Heat
+      WHEN textblob LIKE '%temperature%'
+        OR textblob LIKE '%overheat%'
+        OR textblob LIKE '%over heated%'
+        OR textblob LIKE '%over-heated%'
+        OR textblob LIKE '%too hot%'
+        OR textblob LIKE '%running hot%'
+        OR textblob LIKE '%thermocouple%'
+        OR textblob LIKE '%thermistor%'
+        OR textblob LIKE '%heat exchanger%'
+        OR textblob LIKE '%burner%'
+        OR textblob LIKE '%gas valve%'
+        OR textblob LIKE '%ignition%'
+        OR textblob LIKE '%flame sensor%'
+      THEN 'Temperature / Heat'
+
+      -- 3) Air / Pneumatics
+      WHEN textblob LIKE '%pneumatic%'
+        OR textblob LIKE '%air line%'
+        OR textblob LIKE '%airline%'
+        OR textblob LIKE '%cylinder%'
+        OR textblob LIKE '%air cylinder%'
+        OR textblob LIKE '%actuator%'
+        OR textblob LIKE '%solenoid%'
+        OR textblob LIKE '%air leak%'
+        OR textblob LIKE '%compressed air%'
+        OR textblob LIKE '%air pressure%'
+      THEN 'Air / Pneumatics'
+
+      -- 4) Water / Flow / Drain
+      WHEN textblob LIKE '%water%'
+        OR textblob LIKE '%fill valve%'
+        OR textblob LIKE '%inlet valve%'
+        OR textblob LIKE '%drain%'
+        OR textblob LIKE '%drain valve%'
+        OR textblob LIKE '%pump%'
+        OR textblob LIKE '%leak%'
+        OR textblob LIKE '%hose%'
+        OR textblob LIKE '%piping%'
+        OR textblob LIKE '%manifold%'
+        OR textblob LIKE '%level sensor%'
+        OR textblob LIKE '%tank level%'
+      THEN 'Water / Flow / Drain'
+
+      -- 5) Drive / Motion / Mechanical Power
+      WHEN textblob LIKE '%drive%'
+        OR textblob LIKE '%motor%'
+        OR textblob LIKE '%gearbox%'
+        OR textblob LIKE '%gear box%'
+        OR textblob LIKE '%gear%'
+        OR textblob LIKE '%belt%'
+        OR textblob LIKE '%chain%'
+        OR textblob LIKE '%sprocket%'
+        OR textblob LIKE '%roller%'
+        OR textblob LIKE '%bearing%'
+        OR textblob LIKE '%shaft%'
+        OR textblob LIKE '%pulley%'
+        OR textblob LIKE '%coupling%'
+        OR textblob LIKE '%transmission%'
+        OR textblob LIKE '%clutch%'
+        OR textblob LIKE '%idler%'
+        OR textblob LIKE '%tensioner%'
+      THEN 'Drive / Motion'
+
+      -- 6) Electrical / Power
+      WHEN textblob LIKE '%voltage%'
+        OR textblob LIKE '%volt%'
+        OR textblob LIKE '%amp%'
+        OR textblob LIKE '%current%'
+        OR textblob LIKE '%overload%'
+        OR textblob LIKE '%over load%'
+        OR textblob LIKE '%over-load%'
+        OR textblob LIKE '%fuse%'
+        OR textblob LIKE '%breaker%'
+        OR textblob LIKE '%mcb%'
+        OR textblob LIKE '%short circuit%'
+        OR textblob LIKE '%shorted%'
+        OR textblob LIKE '%ground fault%'
+        OR textblob LIKE '%phase loss%'
+        OR textblob LIKE '%phase imbalance%'
+        OR textblob LIKE '%contactor%'
+        OR textblob LIKE '%relay%'
+        OR textblob LIKE '%power supply%'
+        OR textblob LIKE '%transformer%'
+        OR textblob LIKE '%wiring%'
+        OR textblob LIKE '%cable%'
+        OR textblob LIKE '%terminal%'
+      THEN 'Electrical / Power'
+
+      -- 7) Controls / PLC / I/O
+      WHEN textblob LIKE '%plc%'
+        OR textblob LIKE '%i/o%'
+        OR textblob LIKE '%io module%'
+        OR textblob LIKE '%input module%'
+        OR textblob LIKE '%output module%'
+        OR textblob LIKE '%ladder logic%'
+        OR textblob LIKE '%program%'
+        OR textblob LIKE '%download%'
+        OR textblob LIKE '%upload%'
+        OR textblob LIKE '%cpu fault%'
+        OR textblob LIKE '%controller fault%'
+        OR textblob LIKE '%scada%'
+        OR textblob LIKE '%hmi%'
+        OR textblob LIKE '%panelview%'
+        OR textblob LIKE '%automation%'
+        OR textblob LIKE '%control panel%'
+      THEN 'Controls / PLC'
+
+      -- 8) Sensors / Feedback / Position
+      WHEN textblob LIKE '%sensor%'
+        OR textblob LIKE '%proximity%'
+        OR textblob LIKE '%prox%'
+        OR textblob LIKE '%photoeye%'
+        OR textblob LIKE '%photo eye%'
+        OR textblob LIKE '%photocell%'
+        OR textblob LIKE '%limit switch%'
+        OR textblob LIKE '%limit sw%'
+        OR textblob LIKE '%encoder%'
+        OR textblob LIKE '%position switch%'
+        OR textblob LIKE '%level switch%'
+        OR textblob LIKE '%level sensor%'
+        OR textblob LIKE '%feedback%'
+      THEN 'Sensors / Feedback'
+
+      -- 9) Safety / Guards / Doors
+      WHEN textblob LIKE '%safety%'
+        OR textblob LIKE '%e-stop%'
+        OR textblob LIKE '%estop%'
+        OR textblob LIKE '%emergency stop%'
+        OR textblob LIKE '%interlock%'
+        OR textblob LIKE '%guard%'
+        OR textblob LIKE '%guarding%'
+        OR textblob LIKE '%cover%'
+        OR textblob LIKE '%door switch%'
+        OR textblob LIKE '%safety switch%'
+        OR textblob LIKE '%light curtain%'
+        OR textblob LIKE '%safety relay%'
+      THEN 'Safety / Guards / Doors'
+
+      -- 10) Communication / Network
+      WHEN textblob LIKE '%ethernet%'
+        OR textblob LIKE '%network%'
+        OR textblob LIKE '%comm%'
+        OR textblob LIKE '%communication%'
+        OR textblob LIKE '%modbus%'
+        OR textblob LIKE '%profibus%'
+        OR textblob LIKE '%profinet%'
+        OR textblob LIKE '%canbus%'
+        OR textblob LIKE '%fieldbus%'
+        OR textblob LIKE '%bus fault%'
+        OR textblob LIKE '%signal loss%'
+        OR textblob LIKE '%no comm%'
+      THEN 'Communication / Network'
+
+      -- 11) Feeding / Input (tunnel/infeed/feeder issues)
+      WHEN textblob LIKE '%feed%'
+        OR textblob LIKE '%feeder%'
+        OR textblob LIKE '%infeed%'
+        OR textblob LIKE '%in feed%'
+        OR textblob LIKE '%loading%'
+        OR textblob LIKE '%loader%'
+        OR textblob LIKE '%chute%'
+        OR textblob LIKE '%hopper%'
+      THEN 'Feeding / Input'
+
+      -- 12) Output / Folding / Stacking
+      WHEN textblob LIKE '%discharge%'
+        OR textblob LIKE '%output%'
+        OR textblob LIKE '%folder%'
+        OR textblob LIKE '%folding%'
+        OR textblob LIKE '%stacker%'
+        OR textblob LIKE '%stacking%'
+        OR textblob LIKE '%reject chute%'
+        OR textblob LIKE '%drop stack%'
+      THEN 'Output / Folding / Stacking'
+
+      -- 13) Mechanical / Structure / Alignment
+      WHEN textblob LIKE '%frame%'
+        OR textblob LIKE '%weld%'
+        OR textblob LIKE '%crack%'
+        OR textblob LIKE '%bent%'
+        OR textblob LIKE '%misaligned%'
+        OR textblob LIKE '%mis alignment%'
+        OR textblob LIKE '%alignment%'
+        OR textblob LIKE '%bracket%'
+        OR textblob LIKE '%mount%'
+        OR textblob LIKE '%support%'
+        OR textblob LIKE '%loose%'
+        OR textblob LIKE '%vibration%'
+        OR textblob LIKE '%vibrating%'
+      THEN 'Mechanical / Structure'
+
+      -- 14) Error / Alarm / Fault Codes
+      WHEN textblob LIKE '%error%'
+        OR textblob LIKE '%alarm%'
+        OR textblob LIKE '%fault%'
+        OR textblob LIKE '%warning%'
+        OR textblob LIKE '%warn%'
+        OR textblob LIKE '%code %'
+        OR textblob LIKE '%error code%'
+        OR textblob LIKE '%alarm code%'
+        OR textblob LIKE '%message%'
+        OR textblob LIKE '%msg %'
+      THEN 'Error / Alarm / Fault'
+
+      -- 15) Catch-all
+      ELSE 'Other / Unclassified'
+    END AS failure_category
+  FROM logs
+)
+
+SELECT
+  failure_category,
+  COUNT(*) AS log_count
+FROM categorized
+GROUP BY failure_category
+ORDER BY log_count DESC
+LIMIT 10;

@@ -1,0 +1,10 @@
+SELECT
+  *
+FROM
+  public.documents
+ORDER BY
+  "{{tblLogs.sortOrder.column || 'id'}}" {{tblLogs.sortOrder.order !== "desc" ? "" : "DESC"}}
+LIMIT
+  {{tblLogs.pageSize}}
+OFFSET
+  {{tblLogs.pageOffset}}

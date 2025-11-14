@@ -1,0 +1,2 @@
+SELECT COUNT(DISTINCT session_id) AS total_conversations
+FROM public.n8n_chat_histories;
